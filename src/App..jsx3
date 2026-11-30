@@ -1,0 +1,117 @@
+
+
+import worldMap from "./assets/worldMap.png";
+import regionColors from "./helpers/RegionColors.jsx";
+
+function App() {
+    const [countries, setCountries] = useState([]);
+    const [showMap, setShowMap] = useState(false);
+    const [searchTerm,  setSearchTerm] = useState("");
+
+    useEffect(() => {
+        async function getCountry() {
+
+            const response = await fetch(
+                "https://countries.dev/countries"
+            );
+            const data = await response.json();
+            console.log(data[0]);
+            setCountries(data);
+        }
+        getCountry();
+    }, []);
+
+    function handleChange(event) {
+        setSearchTerm(event.target.value);
+    }
+    function handleSubmit(event) {
+        event.preventDefault();
+        console.log(searchTerm);
+    }
+   // function handleClick() {
+    //    setShowMap(true);
+      //  console.log(countries);
+    }
+    return (
+        <>
+            <div>
+                <button
+                    style={{ backgroundColor: "green" }}
+                    type="button" onClick={handleClick}>
+                    showMap
+                </button>
+                {showMap && (<img src={`worldMap`} alt="World Map" />)}
+            </div>
+            <div>
+                <form onSubmit={handleSubmit}>
+                        <input
+                            className="search-input"
+                            type="text"
+                            value={searchTerm}
+                            onChange={handleChange}
+                            placeholder="Search by Country..."
+                        />
+                        <button
+                            className="searchbar"
+                            style={{ backgroundColor: "red" }}
+                            type="submit">search</button>
+                </form>
+            </div>
+            <div className="content">
+                <h1>world regions</h1>
+                <h2>Countries list</h2>
+                <ul>
+                    {countries
+                        .sort((a, b) => b.population - a.population)
+                        .map((country) => {
+                            console.log(
+                                country.name,
+                                country.region,
+                                regionColors[country.region]
+                            );
+
+                            return (
+                                <li key={country.name}
+                                    style={{
+                                        color: regionColors[country.region],
+                                        border: `1px solid ${regionColors[country.region]}`
+                                    }}
+                                >
+                                    <h3
+                                        style={{ color: regionColors[country.region] }}>
+                                        {country.name}-has a population of {country.population} people and is part of {country.region}
+                                    </h3>
+
+                                </li>
+
+                            );
+
+                        })}
+                </ul>
+            </div>
+            <div className="searchbar">
+            <ul>
+                {countries
+                    .filter((country) => country.name
+                        .toLowerCase()
+                        .includes(searchTerm.toLowerCase())
+                    )
+                    .sort((a, b) => b.population - a.population)
+                    .map((country) => (
+                        <li key={country.name}
+                            >
+                            <h3>
+                            {country.name} - has a population of {country.population}
+                            </h3>
+                        </li>
+                    )
+
+                )}
+            </ul>
+                )
+            </div>
+        </>
+    );
+}
+
+export default App;
